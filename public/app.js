@@ -1,40 +1,40 @@
 // Anniversary website for Khushi
 // Envelope opens → postcard rises → music plays
 
-const startScreen = document.getElementById('startScreen');
-const envelopeFlap = document.getElementById('envelopeFlap');
-const heartSeal = document.getElementById('heartSeal');
-const postcardContainer = document.getElementById('postcardContainer');
-const envelopeWrapper = document.getElementById('envelopeWrapper');
-const heartsBg = document.getElementById('heartsBg');
+var startScreen = document.getElementById('startScreen');
+var envelopeFlap = document.getElementById('envelopeFlap');
+var heartSeal = document.getElementById('heartSeal');
+var postcardContainer = document.getElementById('postcardContainer');
+var envelopeWrapper = document.getElementById('envelopeWrapper');
+var heartsBg = document.getElementById('heartsBg');
+var bgMusic = document.getElementById('bgMusic');
 
-let musicPlaying = false;
-let musicIndicator = null;
-let ytFrame = null;
+var musicPlaying = false;
+var musicIndicator = null;
 
 // Create floating hearts
 function createFloatingHearts() {
-  const hearts = ['💜', '💗', '💕', '✨', '💜'];
-  setInterval(() => {
-    const heart = document.createElement('div');
+  var hearts = ['💜', '💗', '💕', '✨', '💜'];
+  setInterval(function() {
+    var heart = document.createElement('div');
     heart.className = 'floating-heart';
     heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
     heart.style.left = Math.random() * 100 + 'vw';
     heart.style.fontSize = (12 + Math.random() * 18) + 'px';
     heart.style.animationDuration = (6 + Math.random() * 8) + 's';
     heartsBg.appendChild(heart);
-    setTimeout(() => heart.remove(), 14000);
+    setTimeout(function() { heart.remove(); }, 14000);
   }, 800);
 }
 
 // Create sparkle burst
 function createSparkles(x, y, count) {
   count = count || 12;
-  for (let i = 0; i < count; i++) {
-    const sparkle = document.createElement('div');
+  for (var i = 0; i < count; i++) {
+    var sparkle = document.createElement('div');
     sparkle.className = 'sparkle';
-    const angle = (Math.PI * 2 * i) / count;
-    const distance = 40 + Math.random() * 80;
+    var angle = (Math.PI * 2 * i) / count;
+    var distance = 40 + Math.random() * 80;
     sparkle.style.left = x + 'px';
     sparkle.style.top = y + 'px';
     sparkle.style.setProperty('--tx', Math.cos(angle) * distance + 'px');
@@ -43,13 +43,13 @@ function createSparkles(x, y, count) {
     sparkle.style.width = (3 + Math.random() * 5) + 'px';
     sparkle.style.height = sparkle.style.width;
     document.body.appendChild(sparkle);
-    setTimeout(() => sparkle.remove(), 1200);
+    setTimeout(function(s) { return function() { s.remove(); }; }(sparkle), 1200);
   }
 }
 
-// Music
+// Music indicator
 function createMusicIndicator() {
-  const indicator = document.createElement('div');
+  var indicator = document.createElement('div');
   indicator.className = 'music-indicator';
   indicator.innerHTML = '<div class="music-bars"><div class="music-bar"></div><div class="music-bar"></div><div class="music-bar"></div><div class="music-bar"></div></div><span>All My Love — Coldplay</span>';
   indicator.addEventListener('click', toggleMusic);
@@ -60,27 +60,28 @@ function createMusicIndicator() {
 
 function toggleMusic() {
   if (musicPlaying) {
-    if (ytFrame) { ytFrame.remove(); ytFrame = null; }
+    bgMusic.pause();
     musicPlaying = false;
     musicIndicator.querySelector('.music-bars').classList.add('paused');
   } else {
-    playMusicEmbed();
+    bgMusic.play();
+    musicPlaying = true;
     musicIndicator.querySelector('.music-bars').classList.remove('paused');
   }
 }
 
-function playMusicEmbed() {
-  ytFrame = document.createElement('iframe');
-  ytFrame.style.cssText = 'position:fixed;bottom:-300px;left:-300px;width:1px;height:1px;opacity:0;pointer-events:none;';
-  ytFrame.allow = 'autoplay';
-  ytFrame.src = 'https://www.youtube.com/embed/kPbgyat1K5Y?autoplay=1&loop=1&playlist=kPbgyat1K5Y&controls=0&showinfo=0&rel=0';
-  document.body.appendChild(ytFrame);
-  musicPlaying = true;
-}
-
 function playMusic() {
-  playMusicEmbed();
-  createMusicIndicator();
+  bgMusic.volume = 0.8;
+  bgMusic.play().then(function() {
+    musicPlaying = true;
+    createMusicIndicator();
+  }).catch(function(e) {
+    // Autoplay blocked, still show indicator
+    console.log('Autoplay blocked, user can click to play');
+    musicPlaying = false;
+    createMusicIndicator();
+    musicIndicator.querySelector('.music-bars').classList.add('paused');
+  });
 }
 
 // Main sequence
@@ -88,7 +89,7 @@ function startSequence() {
   startScreen.classList.add('hidden');
   createFloatingHearts();
   
-  // Play music after user click
+  // Play music after user click (satisfies autoplay policy)
   setTimeout(function() { playMusic(); }, 300);
   
   // Step 1: Break the seal
@@ -103,7 +104,7 @@ function startSequence() {
     envelopeFlap.classList.add('opened');
   }, 1200);
   
-  // Step 3: Show postcard peeking up
+  // Step 3: Show postcard rising
   setTimeout(function() {
     postcardContainer.style.opacity = '1';
     postcardContainer.classList.add('rising');
@@ -111,8 +112,6 @@ function startSequence() {
   
   // Step 4: Move postcard out of envelope to body, then animate to center
   setTimeout(function() {
-    // Get envelope rect for reference
-    var envRect = envelopeWrapper.getBoundingClientRect();
     var pcRect = postcardContainer.getBoundingClientRect();
     
     // Remove from envelope and add to body
@@ -140,13 +139,13 @@ function startSequence() {
     document.body.appendChild(glow);
     setTimeout(function() { glow.classList.add('visible'); }, 50);
     
-    // Force a reflow before animating
+    // Force reflow
     postcardContainer.offsetHeight;
     
-    // Now animate to center
+    // Animate to center
     setTimeout(function() {
       var targetW = Math.min(window.innerWidth * 0.88, 700);
-      var targetH = targetW / (1380 / 880); // match postcard aspect ratio
+      var targetH = targetW / (1380 / 880);
       if (targetH > window.innerHeight * 0.85) {
         targetH = window.innerHeight * 0.85;
         targetW = targetH * (1380 / 880);
@@ -162,7 +161,6 @@ function startSequence() {
       postcardContainer.style.borderRadius = '8px';
       postcardContainer.style.boxShadow = '0 20px 60px rgba(0,0,0,0.5), 0 0 80px rgba(139,95,191,0.15)';
       
-      // Sparkles
       setTimeout(function() {
         createSparkles(window.innerWidth / 2, window.innerHeight / 2, 20);
       }, 800);
