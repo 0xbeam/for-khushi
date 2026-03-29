@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Anniversary, Khushi 💜</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Caveat:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+
+  <!-- Floating hearts background -->
+  <div class="hearts-bg" id="heartsBg"></div>
+
+  <!-- Start screen -->
+  <div class="start-screen" id="startScreen">
+    <div class="start-content">
+      <div class="start-heart">💜</div>
+      <h1 class="start-title">For Khushi</h1>
+      <p class="start-sub">tap to open</p>
+    </div>
+  </div>
+
+  <!-- Envelope scene -->
+  <div class="scene" id="scene">
+    <div class="envelope-wrapper" id="envelopeWrapper">
+      <!-- Envelope -->
+      <div class="envelope" id="envelope">
+        <!-- Envelope back -->
+        <div class="envelope-back"></div>
+        
+        <!-- The postcard inside -->
+        <div class="postcard-container" id="postcardContainer">
+          <img src="./assets/postcard_opt.jpg" alt="Our postcard" class="postcard-img" id="postcardImg" />
+          
+          <!-- Text overlay that animates -->
+          <div class="text-overlay" id="textOverlay">
+            <div class="text-line" id="line1">dear khushi,</div>
+            <div class="text-line" id="line2">i broke parts of us and i regret</div>
+            <div class="text-line" id="line3">them deeply. but my love for</div>
+            <div class="text-line" id="line4">you never learnt to leave. ily.</div>
+            <div class="text-line" id="line5">happy anniversary 💜</div>
+            <div class="text-line" id="line6">xoxo, neel</div>
+          </div>
+        </div>
+
+        <!-- Envelope front -->
+        <div class="envelope-front"></div>
+        
+        <!-- Envelope flap -->
+        <div class="envelope-flap" id="envelopeFlap">
+          <div class="flap-inner"></div>
+        </div>
+
+        <!-- Heart seal -->
+        <div class="heart-seal" id="heartSeal">💜</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Audio -->
+  <audio id="bgMusic" loop preload="auto">
+    <source src="https://commondatastorage.googleapis.com/codeskulptor-demos/riceracer_assets/music/lose.ogg" type="audio/ogg" />
+  </audio>
+
+  <script src="./app.js"></script>
+</body>
+</html>
